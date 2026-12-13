@@ -410,7 +410,7 @@
                 <configuration>
                     <source>${java.source-target.version}</source>
                     <release>${java.source-target.version}</release>
-                    <useIncrementalCompilation>false</useIncrementalCompilation>
+                    <useIncrementalCompilation>true</useIncrementalCompilation>
                     <encoding>${project.build.sourceEncoding}</encoding>
                     <createMissingPackageInfoClass>true</createMissingPackageInfoClass>
                     <parameters>true</parameters>

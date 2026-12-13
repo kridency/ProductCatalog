@@ -11,6 +11,7 @@ import org.springframework.context.annotation.aspectj.EnableSpringConfigured;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.jdbc.datasource.init.DataSourceInitializer;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.orm.jpa.JpaTransactionManager;
@@ -38,6 +39,7 @@ import java.util.Properties;
         basePackages = "org.example.productcatalog.repository",
         entityManagerFactoryRef = "entityManager")
 @EnableWebMvc
+@EnableJpaAuditing
 @EnableTransactionManagement(mode = AdviceMode.ASPECTJ)
 @PropertySources(
         value = {

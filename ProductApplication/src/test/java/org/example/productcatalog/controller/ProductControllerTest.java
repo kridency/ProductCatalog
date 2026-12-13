@@ -1,5 +1,6 @@
 package org.example.productcatalog.controller;
 
+import org.instancio.Instancio;
 import tools.jackson.core.type.TypeReference;
 import org.example.productcatalog.AbstractTest;
 import org.example.productcatalog.dto.MessageDto;
@@ -18,19 +19,22 @@ import java.util.Map;
 
 import static org.example.productcatalog.preset.ProductCatalogInit.*;
 import static org.example.productcatalog.preset.ProductCatalogInit.objectMapper;
+import static org.instancio.Select.field;
 
 public class ProductControllerTest extends AbstractTest {
     @Test
     @WithUserDetails(value = "name@hostname")
     @DisplayName("Product creation.")
     void givenNewProductDetails_whenTryToCreateProduct_thenReturnCorrectResult() throws Exception {
-        String productString = "{ \"item\": \"I22\", " +
-                "\"brand\": \"Puma\", " +
-                "\"title\": \"Flip-flop\", " +
-                "\"category\": \"Shoes\", " +
-                "\"price\": 12.99 }";
+        var productDto = Instancio.of(ProductDto.class)
+                .set(field(ProductDto::getItem), "I22")
+                .set(field(ProductDto::getBrand), "Puma")
+                .set(field(ProductDto::getTitle), "Flip-flop")
+                .set(field(ProductDto::getCategory), "Shoes")
+                .set(field(ProductDto::getPrice), 12.99)
+                .create();
         mockMvc.perform(MockMvcRequestBuilders.post("/product")
-                        .content(productString)
+                        .content(objectMapper.writeValueAsString(productDto))
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
@@ -45,13 +49,15 @@ public class ProductControllerTest extends AbstractTest {
     @WithUserDetails(value = "name@hostname")
     @DisplayName("Product update.")
     void givenNewProductDetails_whenTryToUpdateProduct_thenReturnCorrectResult() throws Exception {
-        String productString = "{ \"item\": \"I21\", " +
-                "\"brand\": \"Nike\", " +
-                "\"title\": \"Moccasins\", " +
-                "\"category\": \"Shoes\", " +
-                "\"price\": 99.99 }";
+        var productDto = Instancio.of(ProductDto.class)
+                .set(field(ProductDto::getItem), "I21")
+                .set(field(ProductDto::getBrand), "Nike")
+                .set(field(ProductDto::getTitle), "Moccasins")
+                .set(field(ProductDto::getCategory), "Shoes")
+                .set(field(ProductDto::getPrice), 99.99)
+                .create();
         mockMvc.perform(MockMvcRequestBuilders.put("/product")
-                        .content(productString)
+                        .content(objectMapper.writeValueAsString(productDto))
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -65,9 +71,11 @@ public class ProductControllerTest extends AbstractTest {
     @WithUserDetails(value = "name@hostname")
     @DisplayName("Product delete.")
     void givenNewProductDetails_whenTryToDelete_thenReturnCorrectResult() throws Exception {
-        String productString = "{ \"item\": \"I21\" }";
+        var productDto = Instancio.of(ProductDto.class)
+                .set(field(ProductDto::getItem), "I21")
+                .create();
         mockMvc.perform(MockMvcRequestBuilders.delete("/product")
-                        .content(productString)
+                        .content(objectMapper.writeValueAsString(productDto))
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(MockMvcResultMatchers.status().isNoContent())
@@ -81,10 +89,12 @@ public class ProductControllerTest extends AbstractTest {
     @WithUserDetails(value = "name@hostname")
     @DisplayName("List products.")
     void givenProductTemplate_whenTryToList_thenReturnCorrectResult() throws Exception {
-        String productString = "{ \"item\": \"I21\" }";
-        String result = objectMapper.readValue(mockMvc.perform(MockMvcRequestBuilders
+        var productDto = Instancio.of(ProductDto.class)
+                .set(field(ProductDto::getItem), "I21")
+                .create();
+        var result = objectMapper.readValue(mockMvc.perform(MockMvcRequestBuilders
                         .get("/product")
-                        .content(productString)
+                        .content(objectMapper.writeValueAsString(productDto))
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(MockMvcResultMatchers.status().isOk()).andReturn().getResponse()
