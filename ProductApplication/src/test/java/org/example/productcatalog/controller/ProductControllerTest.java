@@ -1,6 +1,7 @@
 package org.example.productcatalog.controller;
 
 import org.instancio.Instancio;
+import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
 import tools.jackson.core.type.TypeReference;
 import org.example.productcatalog.AbstractTest;
 import org.example.productcatalog.dto.MessageDto;
@@ -15,7 +16,6 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 import java.util.Collection;
-import java.util.Map;
 
 import static org.example.productcatalog.preset.ProductCatalogInit.*;
 import static org.example.productcatalog.preset.ProductCatalogInit.objectMapper;
@@ -92,17 +92,19 @@ public class ProductControllerTest extends AbstractTest {
         var productDto = Instancio.of(ProductDto.class)
                 .set(field(ProductDto::getItem), "I21")
                 .create();
-        var result = objectMapper.readValue(mockMvc.perform(MockMvcRequestBuilders
+        mockMvc.perform(MockMvcRequestBuilders
                         .get("/product")
                         .content(objectMapper.writeValueAsString(productDto))
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(MockMvcResultMatchers.status().isOk()).andReturn().getResponse()
-                .getContentAsByteArray(), MessageDto.class).getMessage();
+                .andDo(MockMvcResultHandlers.print())
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(result -> {
+                    var dto = objectMapper.readValue(result.getResponse().getContentAsByteArray(), MessageDto.class);
+                    var innerPage = objectMapper.readTree(dto.getMessage());
 
-        var content = objectMapper.readValue(result, new TypeReference<Map<String, Object>>() {}).get("content");
-
-        Assertions.assertTrue(objectMapper.convertValue(content, new TypeReference<Collection<ProductDto>>() {})
-                .stream().filter(x -> !x.getItem().equals("I21")).toList().isEmpty());
+                    Assertions.assertTrue(objectMapper.convertValue(innerPage.get("content"), new TypeReference<Collection<ProductDto>>() {})
+                            .stream().filter(x -> !x.getItem().equals("I21")).toList().isEmpty());
+                });
     }
 }
