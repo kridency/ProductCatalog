@@ -6,7 +6,6 @@ import org.example.productcatalog.aop.ExchangeAspect;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.*;
 import org.springframework.context.annotation.aspectj.EnableSpringConfigured;
-import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.instrument.classloading.InstrumentationLoadTimeWeaver;
 import org.springframework.instrument.classloading.LoadTimeWeaver;
 
@@ -14,7 +13,6 @@ import org.springframework.instrument.classloading.LoadTimeWeaver;
 @EnableSpringConfigured
 @EnableAspectJAutoProxy(proxyTargetClass = true)
 @EnableLoadTimeWeaving(aspectjWeaving = EnableLoadTimeWeaving.AspectJWeaving.AUTODETECT)
-@EnableJpaAuditing
 @ComponentScan(basePackages = "org.example.productcatalog")
 public class AspectModuleConfiguration implements LoadTimeWeavingConfigurer {
     private final InstrumentationLoadTimeWeaver loadTimeWeaver;
