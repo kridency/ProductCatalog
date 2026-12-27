@@ -15,7 +15,6 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 import java.util.Collection;
-import java.util.Map;
 
 import static org.example.productcatalog.preset.ProductCatalogInit.*;
 import static org.instancio.Select.field;
@@ -29,9 +28,9 @@ public class UserControllerTest extends AbstractTest {
                 .set(field(UserDto::getEmail), "test@hostname")
                 .set(field(UserDto::getPassword), "test")
                 .create();
-        String userString = objectMapper.writeValueAsString(userDto);
+
         mockMvc.perform(MockMvcRequestBuilders.post("/identity")
-                        .content(userString)
+                        .content(objectMapper.writeValueAsString(userDto))
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
@@ -49,9 +48,9 @@ public class UserControllerTest extends AbstractTest {
                 .set(field(UserDto::getEmail), "name@hostname")
                 .set(field(UserDto::getPassword), "test")
                 .create();
-        String userString = objectMapper.writeValueAsString(userDto);
+
         mockMvc.perform(MockMvcRequestBuilders.put("/identity")
-                        .content(userString)
+                        .content(objectMapper.writeValueAsString(userDto))
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -68,9 +67,9 @@ public class UserControllerTest extends AbstractTest {
         var userDto = Instancio.of(UserDto.class)
                 .set(field(UserDto::getEmail), "name@hostname")
                 .create();
-        String userString = objectMapper.writeValueAsString(userDto);
+
         mockMvc.perform(MockMvcRequestBuilders.delete("/identity")
-                        .content(userString)
+                        .content(objectMapper.writeValueAsString(userDto))
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(MockMvcResultMatchers.status().isNoContent())
@@ -89,18 +88,19 @@ public class UserControllerTest extends AbstractTest {
                 .ignore(field(UserDto::getPassword))
                 .ignore(field(UserDto::getRole))
                 .create();
-        String userString = objectMapper.writeValueAsString(userDto);
-        String result = objectMapper.readValue(mockMvc.perform(MockMvcRequestBuilders
+
+        mockMvc.perform(MockMvcRequestBuilders
                         .get("/identity")
-                        .content(userString)
+                        .content(objectMapper.writeValueAsString(userDto))
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(MockMvcResultMatchers.status().isOk()).andReturn().getResponse()
-                .getContentAsByteArray(), MessageDto.class).getMessage();
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(result -> {
+                    var dto = objectMapper.readValue(result.getResponse().getContentAsByteArray(), MessageDto.class);
+                    var innerPage = objectMapper.readTree(dto.getMessage());
 
-        var content = objectMapper.readValue(result, new TypeReference<Map<String, Object>>() {}).get("content");
-
-        Assertions.assertTrue(objectMapper.convertValue(content, new TypeReference<Collection<UserDto>>() {})
-                        .stream().filter(x -> !x.getEmail().equals("name@hostname")).toList().isEmpty());
+                    Assertions.assertTrue(objectMapper.convertValue(innerPage.get("content"), new TypeReference<Collection<UserDto>>() {})
+                            .stream().filter(x -> !x.getEmail().equals("name@hostname")).toList().isEmpty());
+                });
     }
 }

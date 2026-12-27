@@ -68,9 +68,7 @@ public class DocumentConfiguration implements WebMvcConfigurer {
  */
 
     @Override
-    public void configureDefaultServletHandling(final DefaultServletHandlerConfigurer configurer) {
-        configurer.enable();
-    }
+    public void configureDefaultServletHandling(final DefaultServletHandlerConfigurer configurer) { configurer.enable();}
 
     @Bean
     OpenAPI getOpenApi() { return new OpenAPI().components(new Components()); }

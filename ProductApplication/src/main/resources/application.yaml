@@ -19,7 +19,7 @@ spring:
         web-application-type: servlet
 
     config:
-        location: application.yml
+        location: application.yaml
 
     web:
         resources:

@@ -33,15 +33,14 @@ public class ProductControllerTest extends AbstractTest {
                 .set(field(ProductDto::getCategory), "Shoes")
                 .set(field(ProductDto::getPrice), 12.99)
                 .create();
+
         mockMvc.perform(MockMvcRequestBuilders.post("/product")
                         .content(objectMapper.writeValueAsString(productDto))
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.message")
-                        .value(CREATED))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.description")
-                        .value("I22"));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.message").value(CREATED))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.description").value("I22"));
     }
 
 
@@ -56,15 +55,14 @@ public class ProductControllerTest extends AbstractTest {
                 .set(field(ProductDto::getCategory), "Shoes")
                 .set(field(ProductDto::getPrice), 99.99)
                 .create();
+
         mockMvc.perform(MockMvcRequestBuilders.put("/product")
                         .content(objectMapper.writeValueAsString(productDto))
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.message")
-                        .value(UPDATED))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.description")
-                        .value("I21"));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.message").value(UPDATED))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.description").value("I21"));
     }
 
     @Test
@@ -74,15 +72,14 @@ public class ProductControllerTest extends AbstractTest {
         var productDto = Instancio.of(ProductDto.class)
                 .set(field(ProductDto::getItem), "I21")
                 .create();
+
         mockMvc.perform(MockMvcRequestBuilders.delete("/product")
                         .content(objectMapper.writeValueAsString(productDto))
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(MockMvcResultMatchers.status().isNoContent())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.message")
-                        .value(DELETED))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.description")
-                        .value("I21"));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.message").value(DELETED))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.description").value("I21"));
     }
 
     @Test
@@ -92,6 +89,7 @@ public class ProductControllerTest extends AbstractTest {
         var productDto = Instancio.of(ProductDto.class)
                 .set(field(ProductDto::getItem), "I21")
                 .create();
+
         mockMvc.perform(MockMvcRequestBuilders
                         .get("/product")
                         .content(objectMapper.writeValueAsString(productDto))
